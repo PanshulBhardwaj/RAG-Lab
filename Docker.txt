@@ -1,0 +1,24 @@
+$dockerfile = @'
+FROM node:20-alpine AS ui
+WORKDIR /ui
+COPY frontend/package.json ./
+RUN npm install
+COPY frontend/ .
+RUN npm run build
+
+FROM python:3.11-slim
+RUN useradd -m -u 1000 user
+WORKDIR /app
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+ && pip install --no-cache-dir -r requirements.txt
+COPY backend/ .
+COPY --from=ui /ui/dist ./static
+ENV DATA_DIR=/data HF_HOME=/app/hf
+RUN python -c "from sentence_transformers import SentenceTransformer, CrossEncoder; SentenceTransformer('BAAI/bge-small-en-v1.5'); CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')" \
+ && mkdir -p /data && chown -R user:user /data /app
+USER user
+EXPOSE 7860
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
+'@
+[System.IO.File]::WriteAllText("$PWD\Dockerfile", $dockerfile, (New-Object System.Text.UTF8Encoding($false)))

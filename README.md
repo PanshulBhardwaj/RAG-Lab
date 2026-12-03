@@ -1,3 +1,11 @@
+---
+title: RAG Lab
+emoji: 🔎
+colorFrom: indigo
+colorTo: blue
+sdk: docker
+app_port: 7860
+---
 # RAG Lab
 
 Document Q&A with **hybrid retrieval, cross-encoder reranking, cited answers, refusal of unanswerable questions, and a reproducible
