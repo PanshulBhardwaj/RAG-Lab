@@ -3,9 +3,11 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+
 from app import db
 from app.api import documents, evaluation, query
-from app.core.config import get_settings
+from app.core.config import BASE_DIR, get_settings
 from app.core.errors import DuplicateDocument, InvalidDocument, LLMError
 from app.core.logging import setup_logging
 
@@ -37,12 +39,17 @@ def create_app() -> FastAPI:
     def health():
         return {"status": "ok"}
 
-    @app.get("/", include_in_schema=False)
-    def root():
-        return RedirectResponse("/docs")
-
     for r in (documents.router, query.router, evaluation.router):
         app.include_router(r)
+        app.include_router(r, prefix="/api", include_in_schema=False)  # the built UI calls /api
+
+    static = BASE_DIR / "static"
+    if static.exists():  # only present inside the Docker image
+        app.mount("/", StaticFiles(directory=static, html=True), name="ui")
+    else:  # local development: send / to the API docs
+        @app.get("/", include_in_schema=False)
+        def root():
+            return RedirectResponse("/docs")
     return app
 
 
