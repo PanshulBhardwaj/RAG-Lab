@@ -1,6 +1,5 @@
 ---
 title: RAG Lab
-emoji: 🔎
 colorFrom: indigo
 colorTo: blue
 sdk: docker
