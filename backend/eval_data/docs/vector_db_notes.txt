@@ -1,0 +1,15 @@
+Qdrant is an open-source vector database written in Rust. It stores vectors together with a JSON payload, and it can filter search results by payload fields such as the document identifier.
+
+HNSW, short for Hierarchical Navigable Small World, is a graph-based index for approximate nearest neighbour search. It trades a small amount of recall for large speed gains compared with exhaustive search.
+
+FAISS is a library from Meta for similarity search over dense vectors. It runs in memory and does not provide persistence or metadata filtering on its own, so developers usually add a separate store for those features.
+
+Chroma is an embedded vector database designed for quick prototyping. It persists collections to local disk and exposes a simple Python client.
+
+Cosine similarity measures the angle between two vectors and ignores their length. When vectors are normalized to unit length, cosine similarity equals the dot product.
+
+The distance metric must match the one used to train the embedding model. Using Euclidean distance with a model trained for cosine similarity can quietly degrade retrieval quality.
+
+Payload filtering applies a condition, for example document identifier equals a given value, during the vector search itself. Filtering during the search is more efficient than retrieving many results and discarding them afterward.
+
+Quantization compresses vectors by storing them with fewer bits per dimension. Scalar quantization to 8-bit integers cuts memory use by roughly four times with a small loss in accuracy.

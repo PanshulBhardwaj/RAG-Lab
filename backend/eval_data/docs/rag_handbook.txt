@@ -1,0 +1,19 @@
+Retrieval-augmented generation (RAG) combines a retriever with a language model. The retriever finds passages relevant to a question, and the language model writes an answer grounded in those passages. This reduces hallucination because the model is instructed to rely on supplied evidence instead of its memory.
+
+Chunking splits documents into smaller passages before indexing. Fixed-size chunking cuts text every N characters, which is simple but can split sentences in half. Recursive chunking tries paragraph boundaries first, then sentence boundaries, and only falls back to hard cuts when a unit is still too large.
+
+Chunk overlap repeats a small amount of text between neighbouring chunks. Overlap protects answers that sit on a chunk boundary, but too much overlap inflates the index and returns near-duplicate results.
+
+An embedding model maps text to a dense vector so that similar meanings end up close together. Retrieval compares the query vector with chunk vectors using cosine similarity. Small models such as bge-small produce 384-dimensional vectors and run comfortably on a laptop CPU.
+
+BM25 is a keyword ranking function that scores documents by term frequency and inverse document frequency. It excels at exact identifiers, rare names, and error codes, where dense embeddings often fail.
+
+Hybrid search runs dense retrieval and BM25 in parallel and merges the two ranked lists. Reciprocal Rank Fusion adds 1 divided by (k plus rank) for each list, using k equal to 60 by default, so no score normalization is required.
+
+A cross-encoder reranker reads the query and a candidate passage together and outputs a single relevance score. It is more accurate than comparing precomputed vectors but much slower, so it is applied only to the top candidates from the first-stage retriever.
+
+Recall at K measures the fraction of relevant items that appear in the top K results. Precision at K measures the fraction of the top K results that are relevant. Mean Reciprocal Rank averages the inverse rank of the first relevant result across all queries.
+
+A well-behaved RAG system must refuse to answer when the retrieved context does not contain the answer. A common technique is a relevance threshold on the top reranker score, combined with a prompt instruction that tells the model to reply that the context is insufficient.
+
+Citations let users verify an answer. Each retrieved chunk is numbered in the prompt, and the model is asked to mark every claim with the number of its source chunk, which is then mapped back to a document name and page number.

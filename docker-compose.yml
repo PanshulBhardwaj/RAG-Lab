@@ -1,0 +1,19 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    volumes: [qdrant_data:/qdrant/storage]
+  backend:
+    build: ./backend
+    env_file: [./backend/.env]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      DATA_DIR: /data
+      CORS_ORIGINS: http://localhost:8080
+    volumes: [app_data:/data, hf_cache:/root/.cache/huggingface]
+    depends_on: [qdrant]
+    ports: ["8000:8000"]
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes: { qdrant_data: {}, app_data: {}, hf_cache: {} }
